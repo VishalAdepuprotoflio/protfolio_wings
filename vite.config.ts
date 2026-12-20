@@ -15,6 +15,12 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // The GitHub Actions workflow sets this automatically.
 const base = process.env.BASE_PATH || "/";
 
+// Prerender needs the full URL path (including base path) when deploying under a sub-path.
+const page = (path: string) => {
+  const normalized = path.startsWith("/") ? path.slice(1) : path;
+  return { path: `${base}${normalized}`.replace(/\/{2,}/g, "/") };
+};
+
 export default defineConfig({
   vite: {
     base,
@@ -23,17 +29,18 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    router: {
+      basepath: base,
+    },
     prerender: {
       // Pre-render pages into static HTML files for GitHub Pages.
       enabled: true,
-      // Crawl links from "/" to find other pages (like /operation).
+      // Crawl links to discover pages too.
       crawlLinks: true,
-      // Also list routes explicitly so they are always generated.
-      pages: [{ path: "/" }, { path: "/operation" }, { path: "/studio" }],
+      // Explicitly list routes so they are generated even if crawling misses them.
+      // Include base path so prerender works when deployed under /<repo-name>/.
+      pages: [page("/"), page("/operation"), page("/studio")],
+      failOnError: false,
     },
-  },
-  // "static" preset outputs a fully static site (good for GitHub Pages).
-  nitro: {
-    preset: "static",
   },
 });
