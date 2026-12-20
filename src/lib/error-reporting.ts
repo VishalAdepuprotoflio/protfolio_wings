@@ -1,0 +1,5 @@
+export function reportRuntimeError(error: unknown, context: Record<string, unknown> = {}) {
+  if (typeof window === "undefined") return;
+  void error;
+  void context;
+}
