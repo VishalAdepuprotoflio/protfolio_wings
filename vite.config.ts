@@ -23,18 +23,17 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
-    router: {
-      basepath: base,
-    },
     prerender: {
-      // Pre-render all pages into static HTML files for GitHub Pages.
+      // Pre-render pages into static HTML files for GitHub Pages.
       enabled: true,
+      // Crawl links from "/" to find other pages (like /operation).
       crawlLinks: true,
+      // Also list routes explicitly so they are always generated.
+      pages: [{ path: "/" }, { path: "/operation" }, { path: "/studio" }],
     },
   },
-  // "github_pages" preset makes Nitro output a static site in .output/public
-  // (and adds .nojekyll so GitHub Pages serves _assets correctly).
+  // "static" preset outputs a fully static site (good for GitHub Pages).
   nitro: {
-    preset: "github_pages",
+    preset: "static",
   },
 });
